@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>我的阅读</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+body{background:#f5f7fa;color:#222;}
+.container{max-width:430px;margin:0 auto;background:#f5f7fa;min-height:100vh;position:relative;}
+.mail-float{position:fixed;bottom:90px;right:16px;width:44px;height:44px;border-radius:50%;background:#2888f0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 3px 12px rgba(40,136,240,0.35);z-index:99;cursor:pointer;}
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;}
+.header h2{font-size:20px;font-weight:600;}
+.icon-back,.icon-share{width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.icon-back::before{content:"<";font-size:24px;}
+.icon-share::before{content:"⎙";font-size:20px;}
+.tab-wrap{display:flex;padding:0 20px 16px;gap:4px;}
+.tab-item{flex:1;text-align:center;padding:10px 0;border-radius:999px;font-size:16px;color:#777;background:#e9ecef;cursor:pointer;transition:0.2s;}
+.tab-item.active{background:#fff;color:#222;font-weight:500;box-shadow:0 2px 6px #00000012;}
+.time-row{display:flex;align-items:center;gap:12px;padding:0 20px 12px;}
+.time-title{font-size:22px;color:#999;flex:1;}
+.time-arrow{width:36px;height:36px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;}
+.stat-head{padding:0 20px 20px;}
+.stat-num{font-size:64px;font-weight:700;line-height:1;}
+.stat-desc{color:#999;margin-top:8px;font-size:16px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px 20px;}
+.stat-grid .cell{padding:12px 0;font-size:22px;font-weight:500;}
+.stat-grid .cell span{color:#999;font-size:15px;font-weight:400;}
+.chart-card{margin:0 20px 20px;background:#fff;border-radius:18px;padding:20px;box-shadow:0 2px 10px #00000008;}
+.chart-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:18px;font-weight:500;}
+.chart-icon{width:36px;height:36px;border-radius:50%;background:#f2f4f6;display:flex;align-items:center;justify-content:center;color:#666;cursor:pointer;}
+.chart-box{height:240px;display:flex;align-items:flex-end;justify-content:space-around;padding-bottom:10px;border-bottom:1px dashed #eee;position:relative;}
+.chart-y{position:absolute;right:0;top:0;height:100%;display:flex;flex-direction:column;justify-content:space-between;color:#aaa;font-size:13px;}
+.bar{width:36px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#40b8ff,#2888f0);cursor:pointer;transition:0.2s;position:relative;}
+.bar:hover{filter:brightness(1.12);}
+.bar.active{outline:2px solid #2888f0;}
+.bar-tooltip{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#2288bb;color:#fff;font-size:12px;padding:3px 7px;border-radius:6px;white-space:nowrap;z-index:10;}
+.chart-tip{margin-top:14px;background:#e8f7ff;color:#2288bb;padding:10px 16px;border-radius:999px;font-size:15px;}
+.timeline-page{padding:20px;}
+.timeline-card{background:#fff;border-radius:20px;padding:24px;margin-bottom:16px;position:relative;}
+.timeline-date .big{font-size:72px;font-weight:800;line-height:1;}
+.timeline-date .mon{font-size:28px;text-transform:uppercase;letter-spacing:2px;}
+.timeline-date .day{color:#777;margin:8px 0 16px;}
+.timeline-text{font-size:17px;line-height:1.7;}
+.book-top{padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.book-top h3{font-size:24px;font-weight:600;}
+.book-actions{display:flex;gap:16px;color:#666;font-size:16px;flex-wrap:wrap;}
+.book-actions span{cursor:pointer;}
+.book-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0 20px 100px;}
+.book-item{text-align:center;cursor:pointer;position:relative;}
+.book-cover{width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#e7edf4;margin-bottom:8px;}
+.book-cover img{width:100%;height:100%;object-fit:cover;}
+.book-name{font-size:15px;color:#333;line-height:1.3;}
+.book-progress{position:absolute;top:6px;right:6px;background:rgba(40,136,240,0.9);color:#fff;font-size:11px;padding:2px 6px;border-radius:8px;}
+.me-page{padding-top:60px;min-height:calc(100vh - 80px);display:flex;flex-direction:column;align-items:center;}
+.avatar{width:100px;height:100px;border-radius:50%;overflow:hidden;}
+.avatar img{width:100%;height:100%;object-fit:cover;}
+.me-name{font-size:22px;margin-top:16px;font-weight:500;}
+.copyright{margin-top:auto;padding-bottom:120px;font-size:13px;color:#888;text-align:center;}
+.bottom-tab{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #eee;z-index:90;}
+.tab-bottom{text-align:center;color:#999;font-size:13px;cursor:pointer;}
+.tab-bottom.active{color:#2888f0;}
+.tab-bottom .icon{font-size:24px;margin-bottom:4px;display:block;}
+.page{display:none;}
+.page.active{display:block;}
+#fileInput,#backupFileInput{display:none;}
+/* ====== 阅读页基础 ====== */
+.reader-page{position:fixed;inset:0;background:#fff;z-index:200;display:none;flex-direction:column;transition:background 0.3s;}
+.reader-page.active{display:flex;}
+.reader-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #eee;transition:0.3s;}
+.reader-back{font-size:18px;cursor:pointer;}
+.reader-title{font-size:17px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%;}
+.reader-tools{display:flex;align-items:center;gap:8px;}
+.reader-btn{width:34px;height:34px;border-radius:8px;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:0.2s;}
+.reader-content{flex:1;position:relative;overflow:hidden;transition:background 0.3s;}
+.reader-text{position:absolute;inset:0;padding:20px 16px;
+overflow:hidden;
+white-space:pre-wrap;z-index:1;transition:color 0.3s;}
+.reader-progress{text-align:center;padding:10px;color:#777;font-size:14px;cursor:pointer;transition:color 0.3s;}
+.reader-progress:hover{color:#2888f0;}
+/* ====== 夜间模式专用样式 ====== */
+body.night-mode{background:#121212;}
+body.night-mode .container{background:#121212;}
+body.night-mode .header h2,
+body.night-mode .tab-item.active,
+body.night-mode .book-name,
+body.night-mode .me-name{color:#eee;}
+body.night-mode .tab-item{background:#2a2a2a;color:#aaa;}
+body.night-mode .tab-item.active{background:#333;color:#fff;}
+body.night-mode .time-arrow{background:#333;color:#eee;}
+body.night-mode .chart-card,
+body.night-mode .timeline-card,
+body.night-mode .bottom-tab{background:#1e1e1e;border-color:#333;}
+body.night-mode .tab-bottom{color:#888;}
+body.night-mode .tab-bottom.active{color:#40b8ff;}
+body.night-mode .reader-page{background:#121212;}
+body.night-mode .reader-header{border-bottom-color:#333;}
+body.night-mode .reader-back,
+body.night-mode .reader-title{color:#eee;}
+body.night-mode .reader-btn{background:#2a2a2a;color:#eee;}
+body.night-mode .reader-text{color:#ddd;}
+body.night-mode .reader-progress{color:#888;}
+body.night-mode .reader-progress:hover{color:#40b8ff;}
+body.night-mode .font-panel{background:#1e1e1e;}
+body.night-mode .font-row label{color:#aaa;}
+body.night-mode .font-panel button{background:#40b8ff !important;}
+/* ====== 弹窗 & Toast ====== */
+.font-setting-mask{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:210;display:none;align-items:flex-end;
+touch-action:none;
+}
+.font-setting-mask.active{display:flex;}
+.font-panel{width:100%;max-width:430px;background:#fff;padding:20px;border-radius:16px 16px 0 0;
+pointer-events:auto;
+}
+.font-row{margin-bottom:16px;}
+.font-row label{display:block;margin-bottom:6px;font-size:15px;color:#444;}
+.font-row input[type="range"]{width:100%;}
+.font-switch-wrap{display:flex;align-items:center;justify-content:space-between;}
+.toast{position:fixed;left:50%;top:40px;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;z-index:300;display:none;}
+.toast.show{display:block;}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="mail-float" id="mailFloat">✉</div>
+    <input id="fileInput" type="file" accept=".txt,.epub,.pdf" multiple>
+    <div class="page" id="readPage">
+        <div class="header">
+            <div class="icon-back"></div>
+            <h2>我的阅读</h2>
+            <div class="icon-share"></div>
+        </div>
+        <div class="tab-wrap">
+            <div class="tab-item active" data-tab="week">周</div>
+            <div class="tab-item" data-tab="month">月</div>
+            <div class="tab-item" data-tab="year">年</div>
+            <div class="tab-item" data-tab="total">总</div>
+            <div class="tab-item" data-tab="story">阅历</div>
+        </div>
+        <div class="view" id="view-week">
+            <div class="time-row">
+                <div class="time-arrow" id="weekPrev">&lt;</div>
+                <div class="time-title" id="weekTimeTitle"></div>
+                <div class="time-arrow" id="weekNext">&gt;</div>
+            </div>
+            <div class="stat-head">
+                <div class="stat-num" id="weekStatNum">0<span style="font-size:24px">分钟</span></div>
+                <div class="stat-desc" id="weekStatDesc">暂无阅读数据</div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">阅读时长分布 <span class="chart-icon">🗓</span></div>
+                <div class="chart-box" id="boxWeek">
+                    <div class="chart-y"><span>60m</span><span>0</span></div>
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                </div>
+                <div class="chart-tip" id="tipWeek">暂无阅读记录</div>
+            </div>
+        </div>
+        <div class="view" id="view-month" style="display:none;">
+            <div class="time-row">
+                <div class="time-arrow" id="monthPrev">&lt;</div>
+                <div class="time-title" id="monthTimeTitle"></div>
+                <div class="time-arrow" id="monthNext">&gt;</div>
+            </div>
+            <div class="stat-head">
+                <div class="stat-num" id="monthStatNum">0<span style="font-size:24px">分钟</span></div>
+                <div class="stat-desc" id="monthStatDesc">暂无阅读数据</div>
+            </div>
+            <div class="stat-grid">
+                <div class="cell" id="mReadBook">读过 0 本 <span></span></div>
+                <div class="cell" id="mFinishBook">读完 0 本 <span></span></div>
+                <div class="cell" id="mReadDay">阅读 0 天 <span></span></div>
+                <div class="cell" id="mNote">笔记 0 条 <span></span></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">阅读时长分布 <span class="chart-icon">🗓</span></div>
+                <div class="chart-box" id="boxMonth">
+                    <div class="chart-y"><span>60m</span><span>0</span></div>
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                </div>
+                <div class="chart-tip" id="tipMonth">暂无阅读记录</div>
+            </div>
+        </div>
+        <div class="view" id="view-year" style="display:none;">
+            <div class="time-row">
+                <div class="time-arrow" id="yearPrev">&lt;</div>
+                <div class="time-title" id="yearTimeTitle"></div>
+                <div class="time-arrow" id="yearNext">&gt;</div>
+            </div>
+            <div class="stat-head">
+                <div class="stat-num" id="yearStatNum">0<span style="font-size:24px">小时 0分钟</span></div>
+                <div class="stat-desc" id="yearStatDesc">暂无阅读数据</div>
+            </div>
+            <div class="stat-grid">
+                <div class="cell" id="yReadBook">读过 0 本 <span></span></div>
+                <div class="cell" id="yFinishBook">读完 0 本 <span></span></div>
+                <div class="cell" id="yReadDay">阅读 0 天 <span></span></div>
+                <div class="cell" id="yNote">笔记 0 条 <span></span></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">阅读时长分布 <span class="chart-icon">🗓</span></div>
+                <div class="chart-box" id="boxYear">
+                    <div class="chart-y"><span>60h</span><span>0</span></div>
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                </div>
+                <div class="chart-tip" id="tipYear">暂无阅读记录</div>
+            </div>
+        </div>
+        <div class="view" id="view-story" style="display:none;">
+            <div class="timeline-page" id="timelineWrap"></div>
+        </div>
+    </div>
+    <div class="page active" id="bookPage">
+        <div class="book-top">
+            <h3>书架</h3>
+            <div class="book-actions">
+                <span id="btnLocalImport">⊕ 本地导入</span>
+                <span id="btnExport">💾导出备份</span>
+                <span id="btnImportBackup">📂导入备份</span>
+            </div>
+        </div>
+        <div class="book-grid" id="bookGrid">
+            <div class="book-item" data-bookid="demo1">
+                <div class="book-cover"><img src="./img/ming.jpg" alt="明朝那些事儿"></div>
+                <div class="book-name">明朝那些事儿</div>
+            </div>
+            <div class="book-item" data-bookid="demo2">
+                <div class="book-cover"><img src="./img/zgts.jpg" alt="中国通史"></div>
+                <div class="book-name">中国通史</div>
+            </div>
+            <div class="book-item" data-bookid="demo3">
+                <div class="book-cover"><img src="./img/1q84.jpg" alt="1Q84"></div>
+                <div class="book-name">1Q84</div>
+            </div>
+            <div class="book-item" data-bookid="demo4">
+                <div class="book-cover"><img src="./img/animal.jpg" alt="动物农场"></div>
+                <div class="book-name">动物农场</div>
+            </div>
+            <div class="book-item" data-bookid="demo5">
+                <div class="book-cover"><img src="./img/sspl.jpg" alt="生死疲劳"></div>
+                <div class="book-name">生死疲劳</div>
+            </div>
+        </div>
+    </div>
+    <div class="page" id="mePage">
+        <div class="me-page">
+            <div class="avatar"><img src="./img/yigm.jpg" alt="头像"></div>
+            <div class="me-name">马英</div>
+            <div class="copyright">Copyright ©2026 阅读统计 马英保留所有权利</div>
+        </div>
+    </div>
+    <div class="bottom-tab">
+        <div class="tab-bottom active" data-page="bookPage"><span class="icon">📚</span>书架</div>
+        <div class="tab-bottom" data-page="readPage"><span class="icon">📖</span>我的阅读</div>
+        <div class="tab-bottom" data-page="mePage"><span class="icon">👤</span>我</div>
+    </div>
+</div>
+<div class="reader-page" id="readerPage">
+    <div class="reader-header">
+        <div class="reader-back" id="readerBack">← 返回</div>
+        <div class="reader-title" id="readerBookTitle"></div>
+        <div class="reader-tools">
+            <div class="reader-btn" id="nightModeBtn">🌙</div>
+            <div class="reader-btn" id="openFontPanel" style="font-weight:bold;">A</div>
+        </div>
+    </div>
+    <div class="reader-content">
+        <div class="reader-text" id="readerText"></div>
+    </div>
+    <div class="reader-progress" id="readerProgress" title="点击跳转进度">0.00%</div>
+</div>
+<div class="font-setting-mask" id="fontMask">
+    <div class="font-panel">
+        <div class="font-row"><label>字体大小</label><input type="range" id="fontSizeSlider" min="14" max="28" step="1"></div>
+        <div class="font-row"><label>行间距</label><input type="range" id="lineHeightSlider" min="1.2" max="2.5" step="0.1"></div>
+        <div class="font-row"><label>字间距</label><input type="range" id="letterSpacingSlider" min="0" max="6" step="0.5"></div>
+        <div class="font-row font-switch-wrap"><label>字体加粗</label><input type="checkbox" id="fontBoldCheck"></div>
+        <div style="text-align:center;margin-top:12px;">
+            <button id="closeFontPanel" style="padding:6px 16px;border-radius:8px;border:none;background:#2888f0;color:#fff;">确定</button>
+        </div>
+    </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="backupFileInput">
+<script>
+/* ===================== 工具函数 & 存储 ===================== */
+const STORAGE_KEYS = {
+    bookList:"bookList",
+    readRecords:"readRecords",
+    milestoneLog:"milestoneLog",
+    timelineData:"timelineData",
+    readerSetting:"readerSetting",
+    readingProgress:"readingProgress",
+    nightMode:"nightMode"
+};
+function uuid(){return 'id_'+Date.now()+'_'+Math.random().toString(36).slice(2);}
+function getYmd(d){const y=d.getFullYear();const m=String(d.getMonth()+1).padStart(2,'0');const day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
+function getYm(d){const y=d.getFullYear();const m=String(d.getMonth()+1).padStart(2,'0');return `${y}-${m}`;}
+function showToast(msg){
+    const t=document.getElementById("toast");
+    t.textContent=msg;t.classList.add("show");
+    clearTimeout(t._tid);
+    t._tid=setTimeout(()=>t.classList.remove("show"),2200);
+}
+const quotes = [
+    "读书不是为了雄辩，而是为了思考与权衡。",
+    "脚步丈量不到的地方，文字可以。",
+    "所有的顿悟，都是厚积薄发。",
+    "安静阅读，是与更好的自己相遇。",
+    "把时间花在进步上，而不是抱怨上。",
+    "你的气质，藏在你读过的书里。",
+    "慢慢来，谁都有一个沉淀的过程。",
+    "读书的意义，在于挣脱狭隘。"
+];
+function randomQuote(){return quotes[Math.floor(Math.random()*quotes.length)];}
+function initStorage(){
+    if(!localStorage.getItem(STORAGE_KEYS.bookList)) localStorage.setItem(STORAGE_KEYS.bookList,JSON.stringify([
+        {bookId:"demo1",title:"明朝那些事儿（…）",cover:"",isLocalFile:false,textContent:"",readStatus:"none"},
+        {bookId:"demo2",title:"报任安书",cover:"",isLocalFile:false,textContent:"",readStatus:"none"},
+        {bookId:"demo3",title:"1Q84",cover:"",isLocalFile:false,textContent:"",readStatus:"none"},
+        {bookId:"demo4",title:"动物农场",cover:"",isLocalFile:false,textContent:"",readStatus:"none"},
+        {bookId:"demo5",title:"生死疲劳【中国…",cover:"",isLocalFile:false,textContent:"",readStatus:"none"}
+    ]));
+    if(!localStorage.getItem(STORAGE_KEYS.readRecords)) localStorage.setItem(STORAGE_KEYS.readRecords,JSON.stringify([]));
+    if(!localStorage.getItem(STORAGE_KEYS.milestoneLog)) localStorage.setItem(STORAGE_KEYS.milestoneLog,JSON.stringify([]));
+    if(!localStorage.getItem(STORAGE_KEYS.timelineData)) localStorage.setItem(STORAGE_KEYS.timelineData,JSON.stringify([]));
+    if(!localStorage.getItem(STORAGE_KEYS.readerSetting)) localStorage.setItem(STORAGE_KEYS.readerSetting,JSON.stringify({fontSize:18,lineHeight:1.7,letterSpacing:1,fontBold:false}));
+    if(!localStorage.getItem(STORAGE_KEYS.readingProgress)) localStorage.setItem(STORAGE_KEYS.readingProgress,JSON.stringify({}));
+    if(!localStorage.getItem(STORAGE_KEYS.nightMode)) localStorage.setItem(STORAGE_KEYS.nightMode,"false");
+}
+function getStore(key){return JSON.parse(localStorage.getItem(key));}
+function setStore(key,val){localStorage.setItem(key,JSON.stringify(val));}
+initStorage();
+/* ===================== 夜间模式 ===================== */
+function applyNightMode(){
+    const isNight = localStorage.getItem(STORAGE_KEYS.nightMode) === "true";
+    if(isNight){
+        document.body.classList.add("night-mode");
+        document.getElementById("nightModeBtn").textContent="☀️";
+    }else{
+        document.body.classList.remove("night-mode");
+        document.getElementById("nightModeBtn").textContent="🌙";
+    }
+}
+document.getElementById("nightModeBtn").onclick=()=>{
+    const isNight = localStorage.getItem(STORAGE_KEYS.nightMode) === "true";
+    localStorage.setItem(STORAGE_KEYS.nightMode, (!isNight).toString());
+    applyNightMode();
+};
+applyNightMode();
+/* ===================== 阅读进度持久化 ===================== */
+function getProgressMap(){return getStore(STORAGE_KEYS.readingProgress)||{};}
+function getBookProgress(bookId){const m=getProgressMap();return m[bookId]||null;}
+function saveBookProgress(bookId,pageIndex,totalPages,pct){
+    const m=getProgressMap();
+    m[bookId]={
+        pageIndex:pageIndex,
+        totalPages:totalPages,
+        pct:Number(pct.toFixed(2)),
+        updatedAt:Date.now()
+    };
+    setStore(STORAGE_KEYS.readingProgress,m);
+    refreshBookGridProgress();
+}
+function refreshBookGridProgress(){
+    const m=getProgressMap();
+    document.querySelectorAll(".book-item").forEach(item=>{
+        const bid=item.dataset.bookid;
+        const old=item.querySelector(".book-progress");
+        if(old) old.remove();
+        const p=m[bid];
+        if(p && p.pct>0 && p.pct<100){
+            const badge=document.createElement("div");
+            badge.className="book-progress";
+            badge.textContent=p.pct.toFixed(0)+"%";
+            item.appendChild(badge);
+        }
+    });
+}
+/* ===================== IndexedDB 存书籍正文 ===================== */
+const DB_NAME="readerDB";
+const DB_VERSION=1;
+const STORE_NAME="bookTexts";
+function openDB(){
+    return new Promise((resolve,reject)=>{
+        const req=indexedDB.open(DB_NAME,DB_VERSION);
+        req.onupgradeneeded=e=>{
+            const db=e.target.result;
+            if(!db.objectStoreNames.contains(STORE_NAME)){
+                db.createObjectStore(STORE_NAME,{keyPath:"bookId"});
+            }
+        };
+        req.onsuccess=e=>resolve(e.target.result);
+        req.onerror=e=>reject(e.target.error);
+    });
+}
+async function saveBookText(bookId,text){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+        const tx=db.transaction(STORE_NAME,"readwrite");
+        tx.objectStore(STORE_NAME).put({bookId,text});
+        tx.oncomplete=()=>resolve(true);
+        tx.onerror=e=>reject(e.target.error);
+    });
+}
+async function getBookText(bookId){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+        const tx=db.transaction(STORE_NAME,"readonly");
+        const req=tx.objectStore(STORE_NAME).get(bookId);
+        req.onsuccess=()=>resolve(req.result?req.result.text:null);
+        req.onerror=e=>reject(e.target.error);
+    });
+}
+async function deleteBookText(bookId){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+        const tx=db.transaction(STORE_NAME,"readwrite");
+        tx.objectStore(STORE_NAME).delete(bookId);
+        tx.oncomplete=()=>resolve(true);
+        tx.onerror=e=>reject(e.target.error);
+    });
+}
+/* ===================== 自动识别 UTF-8 / GBK 读取 txt ===================== */
+function readFileAutoEncoding(file){
+    return new Promise((resolve)=>{
+        const reader=new FileReader();
+        reader.onload=e=>{
+            const buf=e.target.result;
+            let text="";
+            try{
+                text=new TextDecoder("utf-8",{fatal:false}).decode(buf);
+            }catch(err){
+                resolve(null);return;
+            }
+            if(text.includes("\uFFFD")){
+                try{
+                    const decoderGbk=new TextDecoder("gb18030");
+                    text=decoderGbk.decode(buf);
+                }catch(err){
+                    console.warn("gb18030 解码失败，保留 utf-8 结果");
+                }
+            }
+            resolve(text);
+        };
+        reader.onerror=()=>resolve(null);
+        reader.readAsArrayBuffer(file);
+    });
+}
+/* ===================== 旧数据迁移 ===================== */
+async function migrateOldBooks(){
+    const bookList=getStore(STORAGE_KEYS.bookList)||[];
+    let changed=false;
+    for(const b of bookList){
+        if(b.textContent && b.readStatus==="ok"){
+            try{
+                await saveBookText(b.bookId,b.textContent);
+                delete b.textContent;
+                changed=true;
+            }catch(e){console.warn("迁移失败",b.title,e);}
+        }
+    }
+    if(changed){
+        setStore(STORAGE_KEYS.bookList,bookList);
+        console.log("已迁移旧书正文到 IndexedDB");
+    }
+    refreshBookGridProgress();
+}
+migrateOldBooks();
+/* ===================== 阅历规则 ===================== */
+function checkMilestone(bookId){
+    const records=getStore(STORAGE_KEYS.readRecords).filter(r=>r.bookId===bookId&&r.minutes>0);
+    const milestoneLog=getStore(STORAGE_KEYS.milestoneLog);
+    const timeline=getStore(STORAGE_KEYS.timelineData);
+    const bookList=getStore(STORAGE_KEYS.bookList);
+    const book=bookList.find(b=>b.bookId===bookId);
+    if(!book) return;
+    const todayYmd=getYmd(new Date());
+    const todayYm=getYm(new Date());
+    const todayMin=records.filter(r=>r.date===todayYmd).reduce((s,i)=>s+i.minutes,0);
+    const hasRuleA=milestoneLog.some(x=>x.bookId===bookId&&x.type==="dayOver1Min"&&x.date===todayYmd);
+    if(todayMin>1 && !hasRuleA){
+        milestoneLog.push({bookId,type:"dayOver1Min",date:todayYmd});
+        timeline.push({timestamp:Date.now(),title:`今日阅读《${book.title}》`,content:`今日阅读时长达到${todayMin}分钟，沉浸于书本世界。`,bookTitle:book.title});
+    }
+    const daySet=new Set(records.map(r=>r.date));
+    const readDays=daySet.size;
+    const milestones=[
+        {cnt:1,type:"milestone_1day",desc:"累计阅读满1天"},
+        {cnt:3,type:"milestone_3day",desc:"累计阅读满3天"},
+        {cnt:21,type:"milestone_21day",desc:"累计阅读满21天"}
+    ];
+    milestones.forEach(ms=>{
+        const exist=milestoneLog.some(x=>x.bookId===bookId&&x.type===ms.type);
+        if(readDays>=ms.cnt && !exist){
+            milestoneLog.push({bookId,type:ms.type});
+            timeline.push({timestamp:Date.now(),title:`里程碑 · ${ms.desc}`,content:`阅读《${book.title}》，${ms.desc}，坚持是最好的力量。`,bookTitle:book.title});
+        }
+    });
+    const hasMonthLog=milestoneLog.some(x=>x.bookId===bookId&&x.type==="milestone_month"&&x.yearMonth===todayYm);
+    const hasCurMonthRead=records.some(r=>r.date.startsWith(todayYm));
+    if(hasCurMonthRead && !hasMonthLog){
+        milestoneLog.push({bookId,type:"milestone_month",yearMonth:todayYm});
+        timeline.push({timestamp:Date.now(),title:`月度阅读记录`,content:`本月持续翻开《${book.title}》，保持阅读的习惯。`,bookTitle:book.title});
+    }
+    setStore(STORAGE_KEYS.milestoneLog,milestoneLog);
+    setStore(STORAGE_KEYS.timelineData,timeline);
+}
+/* ===================== 时间偏移 ===================== */
+let weekOffset=0,monthOffset=0,yearOffset=0;
+function getWeekStart(offsetWeeks){
+    const now=new Date();const d=new Date(now);const day=d.getDay();
+    d.setDate(d.getDate()-day+(day===0?-6:1));
+    d.setDate(d.getDate()+offsetWeeks*7);
+    return d;
+}
+function getMonthStart(offsetMonths){const now=new Date();const d=new Date(now);d.setMonth(d.getMonth()+offsetMonths,1);return d;}
+function getYearStart(offsetYears){return new Date(new Date().getFullYear()+offsetYears,0,1);}
+function clearAllBar(){
+    document.querySelectorAll(".bar").forEach(b=>{
+        b.classList.remove("active");
+        const tt=b.querySelector(".bar-tooltip");
+        if(tt) tt.remove();
+    });
+    document.getElementById("tipWeek").innerText="暂无阅读记录";
+    document.getElementById("tipMonth").innerText="暂无阅读记录";
+    document.getElementById("tipYear").innerText="暂无阅读记录";
+}
+function renderWeek(offsetWeeks){
+    const start=getWeekStart(offsetWeeks);
+    const weekDates=[];
+    for(let i=0;i<7;i++){
+        const d=new Date(start.getTime()+i*24*3600*1000);
+        weekDates.push(getYmd(d));
+    }
+    const rec=getStore(STORAGE_KEYS.readRecords);
+    const weekData=weekDates.map(ymd=>rec.filter(r=>r.date===ymd).reduce((s,x)=>s+x.minutes,0));
+    const totalMin=weekData.reduce((a,b)=>a+b,0);
+    const avg=weekData.some(x=>x>0)?(totalMin/7).toFixed(1):0;
+    document.getElementById("weekTimeTitle").textContent=`${weekDates[0]} 至 ${weekDates[6]}`;
+    document.getElementById("weekStatNum").innerHTML=`${totalMin}<span style="font-size:24px">分钟</span>`;
+    document.getElementById("weekStatDesc").textContent=totalMin>0?`日均阅读${avg}分钟`:"暂无阅读数据";
+    const max=Math.max(...weekData,1);
+    const bars=document.querySelectorAll("#boxWeek .bar");
+    weekData.forEach((v,idx)=>{
+        bars[idx].style.height=(v/max*100).toFixed(2)+"%";
+        bars[idx].dataset.val=v;
+        bars[idx].onclick=ev=>{
+            ev.stopPropagation();clearAllBar();
+            bars[idx].classList.add("active");
+            const tipDom=document.createElement("div");
+            tipDom.className="bar-tooltip";
+            tipDom.textContent=v+" 分钟";
+            bars[idx].appendChild(tipDom);
+            document.getElementById("tipWeek").textContent=`选中：${weekDates[idx]} 阅读 ${v} 分钟`;
+        };
+    });
+}
+function renderMonth(offsetMonths){
+    const start=getMonthStart(offsetMonths);
+    const y=start.getFullYear();const m=start.getMonth();
+    const thisYm=getYm(start);
+    document.getElementById("monthTimeTitle").textContent=`${y}年${m+1}月`;
+    const rec=getStore(STORAGE_KEYS.readRecords).filter(r=>r.date.startsWith(thisYm));
+    const totalMin=rec.reduce((s,x)=>s+x.minutes,0);
+    const daySet=new Set(rec.map(r=>r.date));
+    const readDays=daySet.size;
+    const avg=readDays>0?(totalMin/readDays).toFixed(1):0;
+    document.getElementById("monthStatNum").innerHTML=`${totalMin}<span style="font-size:24px">分钟</span>`;
+    document.getElementById("monthStatDesc").textContent=totalMin>0?`日均阅读${avg}分钟`:"暂无阅读数据";
+    document.getElementById("mReadDay").innerText=`阅读 ${readDays} 天 `;
+    const monthArr=[];
+    for(let i=1;i<=7;i++){
+        const dStr=thisYm+"-"+String(i).padStart(2,"0");
+        monthArr.push(rec.filter(r=>r.date===dStr).reduce((s,x)=>s+x.minutes,0));
+    }
+    const max=Math.max(...monthArr,1);
+    const bars=document.querySelectorAll("#boxMonth .bar");
+    monthArr.forEach((v,idx)=>{
+        bars[idx].style.height=(v/max*100).toFixed(2)+"%";
+        bars[idx].dataset.val=v;
+        bars[idx].onclick=ev=>{
+            ev.stopPropagation();clearAllBar();
+            bars[idx].classList.add("active");
+            const tipDom=document.createElement("div");
+            tipDom.className="bar-tooltip";
+            tipDom.textContent=v+" 分钟";
+            bars[idx].appendChild(tipDom);
+            document.getElementById("tipMonth").textContent=`选中：当月第${idx+1}日阅读 ${v} 分钟`;
+        };
+    });
+}
+function renderYear(offsetYears){
+    const start=getYearStart(offsetYears);
+    const y=start.getFullYear();
+    document.getElementById("yearTimeTitle").textContent=`${y}年`;
+    const recAll=getStore(STORAGE_KEYS.readRecords).filter(r=>r.date.startsWith(String(y)));
+    const totalMin=recAll.reduce((s,x)=>s+x.minutes,0);
+    const totalHour=Math.floor(totalMin/60);
+    const remMin=totalMin%60;
+    const daySet=new Set(recAll.map(r=>r.date));
+    const readDays=daySet.size;
+    document.getElementById("yearStatNum").innerHTML=`${totalHour}<span style="font-size:24px">小时 ${remMin}分钟</span>`;
+    document.getElementById("yearStatDesc").textContent=totalMin>0?`日均阅读${(totalMin/365).toFixed(1)}分钟`:"暂无阅读数据";
+    document.getElementById("yReadDay").innerText=`阅读 ${readDays} 天 `;
+    const monthHourList=[];
+    for(let i=1;i<=12;i++){
+        const ym=`${y}-${String(i).padStart(2,"0")}`;
+        const mRec=recAll.filter(r=>r.date.startsWith(ym));
+        monthHourList.push(mRec.reduce((s,x)=>s+x.minutes,0)/60);
+    }
+    const maxH=Math.max(...monthHourList,0.1);
+    const bars=document.querySelectorAll("#boxYear .bar");
+    monthHourList.forEach((v,idx)=>{
+        bars[idx].style.height=(v/maxH*100).toFixed(2)+"%";
+        bars[idx].dataset.val=v;
+        bars[idx].onclick=ev=>{
+            ev.stopPropagation();clearAllBar();
+            bars[idx].classList.add("active");
+            const tipDom=document.createElement("div");
+            tipDom.className="bar-tooltip";
+            tipDom.textContent=v.toFixed(1)+"h";
+            bars[idx].appendChild(tipDom);
+            document.getElementById("tipYear").textContent=`选中：${idx+1}月阅读 ${v.toFixed(1)} 小时`;
+        };
+    });
+}
+function renderTimeline(){
+    const wrap=document.getElementById("timelineWrap");
+    const tlData=getStore(STORAGE_KEYS.timelineData).slice().reverse();
+    if(tlData.length===0){
+        wrap.innerHTML="<div style='text-align:center;color:#999;padding:40px 0;'>暂无阅历记录，开始阅读生成你的阅读故事</div>";
+        return;
+    }
+    let html="";
+    tlData.forEach(item=>{
+        const d=new Date(item.timestamp);
+        const day=d.getDate();
+        const monName=d.toLocaleString('en',{month:'long'}).toUpperCase();
+        const fullDate=`${d.getMonth()+1}月${day}日 · ${['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()]}`;
+        html+=`
+        <div class="timeline-card">
+            <div class="timeline-date">
+                <div class="big">${day}</div>
+                <div class="mon">${monName}</div>
+                <div class="day">${fullDate}</div>
+            </div>
+            <div class="timeline-text"><strong>${item.title}</strong><br>${item.content}</div>
+        </div>`;
+    });
+    wrap.innerHTML=html;
+}
+function refreshAllStat(){
+    renderWeek(weekOffset);
+    renderMonth(monthOffset);
+    renderYear(yearOffset);
+    renderTimeline();
+}
+document.getElementById("weekPrev").onclick=()=>{weekOffset-=1;renderWeek(weekOffset);clearAllBar();};
+document.getElementById("weekNext").onclick=()=>{weekOffset+=1;renderWeek(weekOffset);clearAllBar();};
+document.getElementById("monthPrev").onclick=()=>{monthOffset-=1;renderMonth(monthOffset);clearAllBar();};
+document.getElementById("monthNext").onclick=()=>{monthOffset+=1;renderMonth(monthOffset);clearAllBar();};
+document.getElementById("yearPrev").onclick=()=>{yearOffset-=1;renderYear(yearOffset);clearAllBar();};
+document.getElementById("yearNext").onclick=()=>{yearOffset+=1;renderYear(yearOffset);clearAllBar();};
+const tabItems=document.querySelectorAll(".tab-item");
+const viewMap={
+    week:document.getElementById("view-week"),
+    month:document.getElementById("view-month"),
+    year:document.getElementById("view-year"),
+    story:document.getElementById("view-story")
+};
+tabItems.forEach(t=>{
+    t.onclick=()=>{
+        tabItems.forEach(x=>x.classList.remove("active"));
+        t.classList.add("active");
+        Object.values(viewMap).forEach(v=>v.style.display="none");
+        if(viewMap[t.dataset.tab]) viewMap[t.dataset.tab].style.display="block";
+        clearAllBar();
+        if(t.dataset.tab==="week") renderWeek(weekOffset);
+        if(t.dataset.tab==="month") renderMonth(monthOffset);
+        if(t.dataset.tab==="year") renderYear(yearOffset);
+        if(t.dataset.tab==="story") renderTimeline();
+    };
+});
+document.addEventListener("click",()=>clearAllBar());
+const bottomTabs=document.querySelectorAll(".tab-bottom");
+const pages=document.querySelectorAll(".page");
+bottomTabs.forEach(tab=>{
+    tab.onclick=()=>{
+        if(!tab.dataset.page) return;
+        bottomTabs.forEach(b=>b.classList.remove("active"));
+        tab.classList.add("active");
+        pages.forEach(p=>p.classList.remove("active"));
+        document.getElementById(tab.dataset.page).classList.add("active");
+        clearAllBar();refreshAllStat();
+    };
+});
+/* ===================== 导入本地书 ===================== */
+const btnLocalImport=document.getElementById("btnLocalImport");
+const fileInput=document.getElementById("fileInput");
+const bookGrid=document.getElementById("bookGrid");
+btnLocalImport.onclick=()=>fileInput.click();
+fileInput.onchange=async e=>{
+    const files=Array.from(e.target.files);
+    if(files.length===0) return;
+    const bookList=getStore(STORAGE_KEYS.bookList);
+    for(const f of files){
+        const bid=uuid();
+        let readStatus="none";
+        const ext=f.name.toLowerCase().split(".").pop();
+        if(ext==="txt"){
+            if(f.size>20*1024*1024){
+                showToast(`【${f.name}】超过 20MB，无法导入`);
+                readStatus="fail";
+            }else{
+                showToast(`正在读取【${f.name}】...`);
+                const res=await readFileAutoEncoding(f);
+                if(res==null || res.trim()===""){
+                    showToast(`【${f.name}】读取失败或内容为空`);
+                    readStatus="fail";
+                }else{
+                    try{
+                        await saveBookText(bid,res);
+                        readStatus="ok";
+                        showToast(`【${f.name}】导入成功（${(res.length/10000).toFixed(1)}万字）`);
+                    }catch(err){
+                        console.error(err);
+                        showToast(`【${f.name}】正文保存失败（存储空间不足？）`);
+                        readStatus="fail";
+                    }
+                }
+            }
+        }else if(ext==="epub"||ext==="pdf"){
+            showToast(`【${f.name}】暂不支持 ${ext} 正文解析，仅保存书名`);
+            readStatus="none";
+        }else{
+            showToast(`【${f.name}】不支持的格式`);
+            readStatus="fail";
+        }
+        bookList.push({
+            bookId:bid,
+            title:f.name,
+            cover:"",
+            isLocalFile:true,
+            fileName:f.name,
+            fileSize:f.size,
+            readStatus:readStatus
+        });
+        const div=document.createElement("div");
+        div.className="book-item";
+        div.dataset.bookid=bid;
+        div.innerHTML=`
+        <div class="book-cover"><img src="./img/bookicon.jpg" alt="书本"></div>
+        <div class="book-name">${f.name}</div>`;
+        bookGrid.appendChild(div);
+    }
+    setStore(STORAGE_KEYS.bookList,bookList);
+    fileInput.value="";
+    refreshBookGridProgress();
+};
+/* ===================== 备份导出/导入 ===================== */
+document.getElementById("btnExport").onclick=async ()=>{
+    showToast("正在打包备份...");
+    const bookList=getStore(STORAGE_KEYS.bookList);
+    const booksWithText=[];
+    for(const b of bookList){
+        const copy={...b};
+        if(b.isLocalFile && b.readStatus==="ok"){
+            try{copy.textContent=await getBookText(b.bookId);}catch(e){copy.textContent=null;}
+        }
+        booksWithText.push(copy);
+    }
+    const payload={
+        bookList:booksWithText,
+        readRecords:getStore(STORAGE_KEYS.readRecords),
+        milestoneLog:getStore(STORAGE_KEYS.milestoneLog),
+        timelineData:getStore(STORAGE_KEYS.timelineData),
+        readerSetting:getStore(STORAGE_KEYS.readerSetting),
+        readingProgress:getStore(STORAGE_KEYS.readingProgress),
+        nightMode:localStorage.getItem(STORAGE_KEYS.nightMode)
+    };
+    const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="my_read_backup.json";
+    a.click();
+};
+const backupInput=document.getElementById("backupFileInput");
+document.getElementById("btnImportBackup").onclick=()=>backupInput.click();
+backupInput.onchange=async e=>{
+    const f=e.target.files[0];
+    if(!f) return;
+    const text=await readFileAutoEncoding(f);
+    try{
+        const obj=JSON.parse(text);
+        const bookList=obj.bookList||[];
+        for(const b of bookList){
+            if(b.textContent){
+                await saveBookText(b.bookId,b.textContent);
+                b.readStatus="ok";
+            }
+            delete b.textContent;
+        }
+        setStore(STORAGE_KEYS.bookList,bookList);
+        setStore(STORAGE_KEYS.readRecords,obj.readRecords||[]);
+        setStore(STORAGE_KEYS.milestoneLog,obj.milestoneLog||[]);
+        setStore(STORAGE_KEYS.timelineData,obj.timelineData||[]);
+        setStore(STORAGE_KEYS.readerSetting,obj.readerSetting||{fontSize:18,lineHeight:1.7,letterSpacing:1,fontBold:false});
+        setStore(STORAGE_KEYS.readingProgress,obj.readingProgress||{});
+        if(obj.nightMode !== undefined){
+            localStorage.setItem(STORAGE_KEYS.nightMode, obj.nightMode);
+        }
+        showToast("备份导入成功，刷新页面");
+        setTimeout(()=>location.reload(),600);
+    }catch(err){
+        console.error(err);
+        showToast("备份文件解析失败");
+    }
+};
+/* ===================== 阅读页 ===================== */
+const readerPage=document.getElementById("readerPage");
+const readerBack=document.getElementById("readerBack");
+const readerTitle=document.getElementById("readerBookTitle");
+const readerText=document.getElementById("readerText");
+const readerProgress=document.getElementById("readerProgress");
+let currentBookId=null;
+let readStartTs=null;
+let pageIndex=0;
+let bookPages=[];
+
+function getReaderAvailableHeight(){
+    const rect = readerText.getBoundingClientRect();
+    return rect.height - 20*2;
+}
+
+async function splitIntoPagesByScreen(text){
+    bookPages = [];
+    const setting = getStore(STORAGE_KEYS.readerSetting);
+    let availHeight = getReaderAvailableHeight();
+    if(availHeight <= 10){
+        await new Promise(r=>setTimeout(r,50));
+        availHeight = getReaderAvailableHeight();
+    }
+
+    const offscreen = document.createElement("div");
+    offscreen.style.position="absolute";
+    offscreen.style.left="-9999px";
+    offscreen.style.width = readerText.clientWidth + "px";
+    offscreen.style.fontSize = setting.fontSize + "px";
+    offscreen.style.lineHeight = setting.lineHeight;
+    offscreen.style.letterSpacing = setting.letterSpacing + "px";
+    offscreen.style.fontWeight = setting.fontBold ? "bold" : "normal";
+    offscreen.style.padding = "0";
+    offscreen.style.whiteSpace = "pre-wrap";
+    document.body.appendChild(offscreen);
+
+    const paragraphs = text.split(/\r?\n/);
+    let currentPageText = "";
+
+    for(let p of paragraphs){
+        const testPara = (currentPageText ? currentPageText + "\n" : "") + p;
+        offscreen.innerText = testPara;
+
+        if(offscreen.offsetHeight > availHeight && currentPageText !== ""){
+            bookPages.push(currentPageText);
+            currentPageText = p;
+        }else{
+            currentPageText = testPara;
+        }
+    }
+    if(currentPageText.trim() !== ""){
+        bookPages.push(currentPageText);
+    }
+    if(bookPages.length ===0) bookPages.push("（空内容）");
+
+    document.body.removeChild(offscreen);
+}
+
+function persistCurrentProgress(){
+    if(!currentBookId || bookPages.length===0) return;
+    const total=bookPages.length;
+    const pct=total<=1?100:((pageIndex/(total-1))*100);
+    saveBookProgress(currentBookId,pageIndex,total,pct);
+}
+
+bookGrid.addEventListener("click",async ev=>{
+    const item=ev.target.closest(".book-item");
+    if(!item) return;
+    const bid=item.dataset.bookid;
+    const bookList=getStore(STORAGE_KEYS.bookList);
+    const bk=bookList.find(x=>x.bookId===bid);
+    if(!bk) return;
+    currentBookId=bid;
+    readStartTs=Date.now();
+    pageIndex=0;
+    bookPages=[];
+    readerTitle.textContent=bk.title;
+    readerText.innerText="正在打开书本...";
+    readerProgress.textContent="0.00%";
+    readerPage.classList.add("active");
+    const saved=getBookProgress(bid);
+    if(bk.readStatus==="ok" && bk.isLocalFile){
+        try{
+            const text=await getBookText(bid);
+            if(!text){
+                readerText.innerText=`【${bk.title}】\n\n正文缺失，请重新导入。`;
+                return;
+            }
+            await splitIntoPagesByScreen(text);
+            if(saved){
+                if(typeof saved.pageIndex==="number" && saved.pageIndex>=0 && saved.pageIndex<bookPages.length){
+                    pageIndex=saved.pageIndex;
+                }else if(typeof saved.pct==="number"){
+                    pageIndex=Math.round((saved.pct/100)*(bookPages.length-1));
+                }
+                pageIndex=Math.max(0,Math.min(pageIndex,bookPages.length-1));
+                if(pageIndex>0) showToast(`已恢复上次阅读位置：第 ${pageIndex+1} / ${bookPages.length} 页`);
+            }
+            renderPage();
+            persistCurrentProgress();
+        }catch(err){
+            console.error(err);
+            readerText.innerText=`【${bk.title}】\n\n读取正文失败。`;
+        }
+        return;
+    }
+    if(bk.readStatus==="fail"){
+        readerText.innerText=`【${bk.title}】\n\n文件读取失败，请重新导入（建议 UTF-8 编码的 txt）。\n\n${randomQuote()}`;
+        return;
+    }
+    bookPages=[`第1页\n\n阅读模拟文本。\n静心阅读，感受文字带来的力量。\n\n${randomQuote()}`];
+    if(saved && typeof saved.pageIndex==="number"){
+        pageIndex=Math.min(saved.pageIndex,bookPages.length-1);
+    }
+    renderPage();
+});
+
+function renderPage(){
+    const total=bookPages.length;
+    const safeIdx=Math.max(0,Math.min(pageIndex,total-1));
+    pageIndex=safeIdx;
+    readerText.innerText=bookPages[safeIdx]||"（本页无内容）";
+    readerText.scrollTop=0;
+    const pct=total<=1?100:((safeIdx/(total-1))*100);
+    readerProgress.textContent=pct.toFixed(2)+"%";
+    applyReaderStyle();
+    persistCurrentProgress();
+}
+
+function closeReader(){
+    persistCurrentProgress();
+    if(currentBookId && readStartTs){
+        const endTs=Date.now();
+        const minutes=Math.round((endTs-readStartTs)/(1000*60));
+        if(minutes>0){
+            const recs=getStore(STORAGE_KEYS.readRecords);
+            recs.push({bookId:currentBookId,date:getYmd(new Date()),startTs:readStartTs,endTs,minutes});
+            setStore(STORAGE_KEYS.readRecords,recs);
+            checkMilestone(currentBookId);
+        }
+        refreshAllStat();
+    }
+    readerPage.classList.remove("active");
+    currentBookId=null;readStartTs=null;bookPages=[];
+}
+readerBack.onclick=closeReader;
+
+document.addEventListener("visibilitychange",()=>{
+    if(document.hidden) persistCurrentProgress();
+});
+window.addEventListener("pagehide",()=>persistCurrentProgress());
+window.addEventListener("beforeunload",()=>persistCurrentProgress());
+
+function goNextPage(){
+    if(pageIndex < bookPages.length - 1){
+        pageIndex++;
+        renderPage();
+    }else{
+        showToast("已经是最后一页");
+    }
+}
+function goPrevPage(){
+    if(pageIndex > 0){
+        pageIndex--;
+        renderPage();
+    }else{
+        showToast("已经是第一页");
+    }
+}
+
+let touchStartX=null, touchStartY=null, touchMoved=false;
+readerText.addEventListener("touchstart",e=>{
+    touchStartX=e.touches[0].clientX;
+    touchStartY=e.touches[0].clientY;
+    touchMoved=false;
+});
+readerText.addEventListener("touchmove",e=>{
+    if(touchStartX===null) return;
+    const dx=Math.abs(e.touches[0].clientX-touchStartX);
+    const dy=Math.abs(e.touches[0].clientY-touchStartY);
+    if(dx>10 || dy>10) touchMoved=true;
+});
+readerText.addEventListener("touchend",e=>{
+    if(touchStartX===null) return;
+    const endX=e.changedTouches[0].clientX;
+    const endY=e.changedTouches[0].clientY;
+    const dx=endX-touchStartX;
+    const dy=endY-touchStartY;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5){
+        if(dx>0){ goPrevPage(); }else{ goNextPage(); }
+    }
+    touchStartX=null;
+    touchStartY=null;
+});
+readerText.addEventListener("click",e=>{
+    if(touchMoved) return;
+    const rect=readerText.getBoundingClientRect();
+    const w=rect.width;
+    const x=e.clientX-rect.left;
+    if(x < w*0.3){
+        goNextPage();
+    }else if(x > w*0.7){
+        goNextPage();
+    }else{
+        openFontPanel();
+    }
+});
+
+readerProgress.onclick = async () => {
+    if(bookPages.length <= 1) return;
+    const currentPct = ((pageIndex / (bookPages.length - 1)) * 100).toFixed(2);
+    const input = prompt(`请输入要跳转的进度(1-100)：\n当前进度：${currentPct}%\n总页数：${bookPages.length} 页`);
+    if (input === null) return;
+    const num = parseFloat(input);
+    if (isNaN(num) || num < 0 || num > 100) {
+        showToast("请输入 0 - 100 之间的数字");
+        return;
+    }
+    pageIndex = Math.round((num / 100) * (bookPages.length - 1));
+    renderPage();
+    showToast(`已跳转至 ${num}%`);
+};
+
+/* ===================== 字体设置弹窗逻辑【更新：实时预览】 ===================== */
+const fontMask=document.getElementById("fontMask");
+const fontPanel = fontMask.querySelector('.font-panel');
+const fontSizeSlider = document.getElementById("fontSizeSlider");
+const lineHeightSlider = document.getElementById("lineHeightSlider");
+const letterSpacingSlider = document.getElementById("letterSpacingSlider");
+const fontBoldCheck = document.getElementById("fontBoldCheck");
+const closeFontPanelBtn = document.getElementById("closeFontPanel");
+
+// 临时预览对象（只在弹窗打开时生效，不写入localStorage）
+let tempPreviewSetting = {};
+
+// 将临时设置应用到阅读DOM（实时预览）
+function applyPreviewStyle(){
+    readerText.style.fontSize = tempPreviewSetting.fontSize + "px";
+    readerText.style.lineHeight = tempPreviewSetting.lineHeight;
+    readerText.style.letterSpacing = tempPreviewSetting.letterSpacing + "px";
+    readerText.style.fontWeight = tempPreviewSetting.fontBold ? "bold" : "normal";
+}
+
+// 打开字体弹窗：从存储读取配置，回填到控件，初始化临时预览
+function openFontPanel(){
+    const stored = getStore(STORAGE_KEYS.readerSetting);
+    tempPreviewSetting = {...stored};
+    fontSizeSlider.value = tempPreviewSetting.fontSize;
+    lineHeightSlider.value = tempPreviewSetting.lineHeight;
+    letterSpacingSlider.value = tempPreviewSetting.letterSpacing;
+    fontBoldCheck.checked = tempPreviewSetting.fontBold;
+    applyPreviewStyle();
+    fontMask.classList.add("active");
+}
+
+// 滑块、勾选变化 → 更新临时设置，立刻预览
+fontSizeSlider.addEventListener("input",()=>{
+    tempPreviewSetting.fontSize = Number(fontSizeSlider.value);
+    applyPreviewStyle();
+});
+lineHeightSlider.addEventListener("input",()=>{
+    tempPreviewSetting.lineHeight = Number(lineHeightSlider.value);
+    applyPreviewStyle();
+});
+letterSpacingSlider.addEventListener("input",()=>{
+    tempPreviewSetting.letterSpacing = Number(letterSpacingSlider.value);
+    applyPreviewStyle();
+});
+fontBoldCheck.addEventListener("change",()=>{
+    tempPreviewSetting.fontBold = fontBoldCheck.checked;
+    applyPreviewStyle();
+});
+
+// 点击遮罩空白关闭弹窗，丢弃临时修改，恢复持久化的旧设置
+fontMask.onclick = function(e){
+    if(e.target !== fontMask) return;
+    fontMask.classList.remove("active");
+    applyReaderStyle(); // 恢复真实存储的配置，丢弃预览改动
+};
+// 阻止面板内部点击冒泡
+fontPanel.onclick = function(e){
+    e.stopPropagation();
+};
+
+// 点击确定：把临时预览设置持久化保存，重分页
+closeFontPanelBtn.onclick = async ()=>{
+    setStore(STORAGE_KEYS.readerSetting, tempPreviewSetting);
+    fontMask.classList.remove("active");
+    if(bookPages.length>0){
+        const fullText=bookPages.join("\n");
+        const ratio=pageIndex/Math.max(1,bookPages.length-1);
+        await splitIntoPagesByScreen(fullText);
+        pageIndex=Math.round(ratio*(bookPages.length-1));
+    }
+    renderPage();
+};
+
+// 从本地存储真实设置渲染页面（非预览模式）
+function applyReaderStyle(){
+    const s=getStore(STORAGE_KEYS.readerSetting);
+    readerText.style.fontSize=s.fontSize+"px";
+    readerText.style.lineHeight=s.lineHeight;
+    readerText.style.letterSpacing=s.letterSpacing+"px";
+    readerText.style.fontWeight=s.fontBold?"bold":"normal";
+}
+applyReaderStyle();
+
+document.getElementById("openFontPanel").onclick = openFontPanel;
+
+/* ===================== 邮件悬浮 ===================== */
+document.getElementById("mailFloat").onclick=()=>{
+    const records=getStore(STORAGE_KEYS.readRecords);
+    const totalAllMin=records.reduce((s,x)=>s+x.minutes,0);
+    const totalHour=Math.floor(totalAllMin/60);
+    const totalRem=totalAllMin%60;
+    const bookList=getStore(STORAGE_KEYS.bookList);
+    const readBookIds=new Set(records.map(r=>r.bookId));
+    const readBookNames=bookList.filter(b=>readBookIds.has(b.bookId)).map(x=>x.title).join("、");
+    const quote=randomQuote();
+    const bodyRaw=`【阅读统计报告】\n总阅读时长：${totalHour}小时${totalRem}分钟 \n已阅读书籍：${readBookNames}\n\n人生语录：\n${quote}\n`;
+    window.location.href=`mailto:?subject=${encodeURIComponent("个人阅读统计报告")}&body=${encodeURIComponent(bodyRaw)}`;
+};
+refreshAllStat();
+refreshBookGridProgress();
+</script>
+</body>
+</html>
